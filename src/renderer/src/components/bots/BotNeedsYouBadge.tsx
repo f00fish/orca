@@ -19,7 +19,8 @@ export function BotNeedsYouBadge({
   const t = useTranslate()
   const short = needsYouLabel(t, 99).length <= SHORT_LABEL_LENGTH
   return (
-    <span className="flex min-w-0 items-center text-2xs leading-4 font-medium text-agent-question-text tabular-nums">
+    // Part grey, so several waiting rows stay quieter than their names.
+    <span className="flex min-w-0 items-center text-2xs leading-4 font-medium text-[color-mix(in_srgb,var(--agent-question-text)_65%,var(--muted-foreground))] tabular-nums">
       <span
         ref={labelRef}
         className={cn(
@@ -36,7 +37,7 @@ export function BotNeedsYouBadge({
           short ? '@max-[14rem]/bot-list:flex' : '@max-[17rem]/bot-list:flex'
         )}
       >
-        <span className="size-1.5 rounded-full bg-agent-question" />
+        <span className="size-1.25 rounded-full bg-current" />
         {count}
       </span>
     </span>
