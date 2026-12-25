@@ -1,0 +1,19 @@
+src/renderer/src/i18n/locales/zh.json
+  s_c2b55196e2fe9b::t_894b10738121a2 8157,8159,8542-8543,8547-8549,8576,8583-8586,8590-8592,8597-8598,8606-8607,8614-8615,8620,8622,8624
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "8a7d5a5d60b80975888dd54eccf413d855385332",
+  "prompts": {},
+  "sessions": {
+    "s_c2b55196e2fe9b": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "5c7c74a0-c8ec-410c-9b1f-60d0529dab15",
+        "model": "gemini-4-neon-high"
+      },
+      "human_author": "leo <redfishleap@gmail.com>"
+    }
+  }
+}
