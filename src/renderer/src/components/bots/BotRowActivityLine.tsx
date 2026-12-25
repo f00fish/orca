@@ -11,7 +11,7 @@ import {
   useBotWaits,
   useListedBotItemsNeedingOwner
 } from '@/lib/bot-catalog'
-import { usePublishedBotNeedsYou } from './bot-needs-you-published'
+import { botAttentionCount, usePublishedBotNeedsYou } from './bot-needs-you-published'
 import { useStructuredAgentSessionsStarting } from '@/components/native-chat/session/status/structured-agent-session-status-hooks'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
@@ -58,10 +58,15 @@ export function useBotRowLine(
   bot: Bot,
   home: FolderWorkspace,
   needsYou?: number,
-  options?: { readonly skipHostReads?: boolean; readonly skipIdleTicks?: boolean }
+  options?: {
+    readonly skipHostReads?: boolean
+    readonly skipIdleTicks?: boolean
+    readonly asks?: number
+  }
 ): {
   line: BotRowLine | null
   quietLine: BotRowLine | null
+  attentionCount: number
   limit: BotRowLimit | null
   now: number
   needsYou: boolean
@@ -211,7 +216,15 @@ export function useBotRowLine(
   // A paired server's prompt waits in its Home chat: the row's dot says it needs the owner.
   const status =
     pairedServerAsk && !bot.paused ? 'permission' : foldBotStatus(homeStatus, bot.paused)
-  return { line, quietLine, limit, now, needsYou: hasNeedsYou, status }
+  const attentionCount = bot.paused
+    ? 0
+    : botAttentionCount(
+        published,
+        listedItems,
+        pairedServerAsk,
+        options?.asks ?? Number(homeStatus === 'permission')
+      )
+  return { line, quietLine, attentionCount, limit, now, needsYou: hasNeedsYou, status }
 }
 
 /** How long ago the line's activity was, shown on the row's first line. */

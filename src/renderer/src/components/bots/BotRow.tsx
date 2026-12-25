@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import { Server } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openBotWorkspace, updateBot } from '@/lib/bot-catalog'
@@ -27,8 +27,6 @@ import {
   type BotWorkspaceLiveCounts
 } from '../../../../shared/bots/bot-sidebar-workspaces'
 import { BotAvatar } from './avatars/BotAvatar'
-import { botRefKey } from '@/lib/bot-hosts'
-import { useFolderAttention } from './bot-folder-attention'
 import { BotNeedsYouBadge } from './BotNeedsYouBadge'
 import { BotActivityAge, BotRowLineView } from './BotRowActivityLine'
 import { BotRowMenuFooter, BotRowMenuItems } from './BotRowContextMenu'
@@ -94,7 +92,7 @@ export function BotRow({
   const isMarker = Boolean(windowMarkerKey)
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const details = useBotRowDetails(bot, home, { skipHostReads: isMarker })
+  const details = useBotRowDetails(bot, home, { skipHostReads: isMarker, asks })
   const {
     workspaceId,
     status,
@@ -109,18 +107,7 @@ export function BotRow({
   } = details
   const isUnread = home.isUnread && !offline
   const upNextNew = useBotUpNextUnseen(isMarker ? null : bot)
-  const members = useMemo(
-    () => [{ id: botSidebarEntryKey(bot), kind: 'bot' as const, bot, home }],
-    [bot, home]
-  )
-  const liveAsks = asks ?? Number(status === 'permission' && line?.kind !== 'permissionNeeded')
-  const askCounts = useMemo(
-    () => new Map(liveAsks ? [[botRefKey(bot), liveAsks]] : []),
-    [bot, liveAsks]
-  )
-  // The folder's own count, so a folder always says what its rows add up to.
-  const { count } = useFolderAttention(members, askCounts)
-  const needsYou = offline ? 0 : count
+  const needsYou = offline ? 0 : details.attentionCount
   const age =
     !isMarker && !offline && line?.kind === 'activity' && line.at !== null ? (
       <BotActivityAge at={line.at} />

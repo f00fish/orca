@@ -80,7 +80,7 @@ export function BotRowText({
       : fold && 'row-end-active:mask-[linear-gradient(to_left,transparent_20px,#000_32px)]'
   )
   const nameLine = (
-    <div className={cn('flex min-w-0 items-center gap-1.5', (!controls || badge) && covered)}>
+    <div className={cn('flex min-w-0 items-center gap-1.5', controls && covered)}>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{children}</span>
       {value ? (
         <span
@@ -110,7 +110,7 @@ export function BotRowText({
     secondLine
   )
   const overlay = controls ? (
-    <span className="absolute inset-y-0 right-0 flex items-center gap-1.5 can-hover:opacity-0 row-end-active:opacity-100">
+    <span className="absolute inset-y-0 right-0 z-10 flex items-center gap-1.5 can-hover:opacity-0 row-end-active:opacity-100">
       {/* Touch opens the same menu with a long press on the row; a keyboard still reaches this one. */}
       {menu ? (
         <span className="flex not-can-hover:not-has-focus-visible:sr-only">{menu}</span>
@@ -125,32 +125,24 @@ export function BotRowText({
       ) : null}
     </span>
   ) : null
-  if (badge) {
-    return (
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            {nameLine}
-            {overlay}
-          </div>
+  // Keep the rename field and menu mounted when a live count appears or clears.
+  return (
+    <div className="relative flex min-w-0 flex-1 flex-col justify-center">
+      <div className="flex min-w-0 items-center gap-2">
+        <div className={cn('min-w-0 flex-1', badge && 'relative')}>
+          {nameLine}
+          {overlay}
+        </div>
+        {badge ? (
           <span
             id={badgeId}
-            className="flex max-w-3/5 shrink-0 items-center in-data-[worktree-sidebar-drag-preview]:hidden"
+            className="flex shrink-0 items-center in-data-[worktree-sidebar-drag-preview]:hidden"
           >
             {badge}
           </span>
-        </div>
-        {below}
+        ) : null}
       </div>
-    )
-  }
-  return (
-    <div className="relative flex min-w-0 flex-1 flex-col justify-center">
-      <div className={cn('flex flex-col', controls && covered)}>
-        {nameLine}
-        {below}
-      </div>
-      {overlay}
+      {below && <div className={cn(controls && !badge && covered)}>{below}</div>}
     </div>
   )
 }

@@ -43,16 +43,15 @@ export function useBotSidebarList(
     () => poppedOutBotEntryKeys(savedEntries, ownershipIndex),
     [savedEntries, ownershipIndex]
   )
-  let botCount = 0
-  const savedHomeBots: BotHomeWorkerInput[] = []
-  for (const entry of savedEntries) {
-    const bot = entry.kind === 'bot' ? entry.bot : null
-    if (bot) {
-      botCount++
-    }
-    savedHomeBots.push({ home: entry.home, bot })
-  }
-  const homeWorkers = useBotHomeWorkers(savedHomeBots, botCount)
+  const savedHomeBots = useMemo<BotHomeWorkerInput[]>(
+    () =>
+      savedEntries.map((entry) => ({
+        home: entry.home,
+        bot: entry.kind === 'bot' ? entry.bot : null
+      })),
+    [savedEntries]
+  )
+  const homeWorkers = useBotHomeWorkers(savedHomeBots)
   const homeWorkersByHostIdentity = new Map(
     savedEntries.map(({ home }, i) => [getFolderWorkspaceHostIdentity(home), homeWorkers[i]!])
   )

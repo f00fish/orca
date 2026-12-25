@@ -18,7 +18,11 @@ import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { Bot } from '../../../../shared/bot-types'
 import { useWindowOwnershipSnapshot } from '@/lib/workspace/ownership/window-ownership-client'
 import { movedRoomFeed, readBotRoomStatus, subscribeRoomFeed } from './bot-feed-home-status'
-import { readPublishedBotNeedsYou, subscribeBotNeedsYou } from './bot-needs-you-published'
+import {
+  botAttentionCount,
+  readPublishedBotNeedsYou,
+  subscribeBotNeedsYou
+} from './bot-needs-you-published'
 import type { WindowOwnershipSnapshot } from '../../../../shared/window-ownership/window-claims'
 import type { BotSidebarSelectionEntry as Entry } from './use-bot-sidebar-selection'
 
@@ -61,10 +65,12 @@ function folderAttention(
   }
 
   function botCount(key: string, bot: Bot, asks: BotAskCounts): number {
-    const items = readBotItemsNeedingOwner(bot) ?? 0
-    const asking = (asks.get(key) ?? 0) + Number(readBotPairedServerAsk(bot))
-    // The panel includes items and asks, but can lag behind a new host prompt.
-    return Math.max(readPublishedBotNeedsYou(key) ?? 0, items + asking)
+    return botAttentionCount(
+      readPublishedBotNeedsYou(key),
+      readBotItemsNeedingOwner(bot),
+      readBotPairedServerAsk(bot),
+      asks.get(key) ?? 0
+    )
   }
 
   function roomCount(room: Room, feed = movedRoomFeed(room.group, ownership)): number {
@@ -85,7 +91,7 @@ function folderAttention(
     if (!notify) {
       return
     }
-    for (const key of new Set([...previous.keys(), ...next.keys()])) {
+    for (const key of bots.keys()) {
       if (previous.get(key) !== next.get(key)) {
         refreshBot(key)
       }
