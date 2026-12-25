@@ -7,9 +7,9 @@ import { needsYouLabel } from './needs-you-label'
 export function BotNeedsYouBadge({ count }: { count: number }): React.JSX.Element {
   const t = useTranslate()
   return (
-    // Part grey, so several waiting rows stay quieter than their names.
-    <span className="flex shrink-0 items-center gap-1 text-2xs leading-4 font-medium text-[color-mix(in_srgb,var(--agent-question-text)_65%,var(--muted-foreground))] tabular-nums">
-      <span aria-hidden className="size-1.25 rounded-full bg-current" />
+    // Past the text's edge, so the filled badge sits as near its side as the picture does. Its tint
+    // deepens inside a folder's button.
+    <span className="-mr-1 flex h-4 min-w-5 shrink-0 items-center justify-center rounded-[5px] bg-agent-question/15 px-1.5 text-3xs leading-none font-semibold text-agent-question-text tabular-nums group-hover/needs-you:bg-agent-question/25">
       <span aria-hidden>{count > 999 ? '999+' : count}</span>
       <span className="sr-only">{needsYouLabel(t, count)}</span>
     </span>
