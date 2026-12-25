@@ -109,7 +109,6 @@ export function BotGroupRow({
         windowMarkerKey ? <WindowMarkerBadge windowKey={windowMarkerKey} variant="icon" /> : null
       }
       windowMarkerKey={windowMarkerKey}
-      windowMarkerStatus={status === 'working' ? status : null}
       workspaceId={workspaceId}
       hostId={LOCAL_EXECUTION_HOST_ID}
       status={status}

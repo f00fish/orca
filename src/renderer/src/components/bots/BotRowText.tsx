@@ -9,7 +9,6 @@ import {
 } from '@/components/sidebar/workspace-card/slots/WorktreeCardSlot'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
 
 /** The row whose hover or keyboard focus `row-end-active:` waits on. */
 const ROW_END_HOST = 'group/row-end'
@@ -45,13 +44,12 @@ export function BotRowMarkGlyph({ mark }: { mark: BotRowMark }): React.JSX.Eleme
   )
 }
 
-/** A row's text: the name with the time or the mark in its place, then a second line. The row's
+/** A row's text: the name with the time in its place, then a second line. The row's
  *  controls lie over the ends of both, always in the middle; a badge takes the time's place, and they
  *  lie beside it on the name's line. */
 export function BotRowText({
   children,
   value = null,
-  mark = null,
   secondLine = null,
   secondLineEnd = null,
   fold = null,
@@ -61,7 +59,6 @@ export function BotRowText({
   children: React.ReactNode
   /** The time, or what stands in for it. */
   value?: React.ReactNode
-  mark?: BotRowMark | null
   secondLine?: React.ReactNode
   secondLineEnd?: React.ReactNode
   /** A button, or only the arrow (`onToggle` left out) where the whole row folds. */
@@ -70,7 +67,6 @@ export function BotRowText({
   /** What waits on the owner, in the time's place. Hover never covers it. */
   badge?: React.ReactNode
 }): React.JSX.Element {
-  const markId = useId()
   const badgeId = useId()
   const controls = fold !== null || menu !== null
   const underControls = controls && UNDER_CONTROLS
@@ -86,7 +82,7 @@ export function BotRowText({
   const nameLine = (
     <div className={cn('flex min-w-0 items-center gap-1.5', (!controls || badge) && covered)}>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{children}</span>
-      {value || mark ? (
+      {value ? (
         <span
           className={cn(
             CARD_TIME_SLOT_CLASS_NAME,
@@ -95,11 +91,7 @@ export function BotRowText({
             underControls
           )}
         >
-          {mark ? (
-            <span id={markId} role="img" aria-label={getWorktreeStatusLabel(mark)}>
-              <BotRowMarkGlyph mark={mark} />
-            </span>
-          ) : typeof value === 'string' ? (
+          {typeof value === 'string' ? (
             // The padding keeps descenders inside the clip.
             <span className="min-w-0 truncate py-0.5">{value}</span>
           ) : (
@@ -126,7 +118,7 @@ export function BotRowText({
       {fold ? (
         <BotRowChevron
           fold={fold}
-          describedBy={[mark && markId, badge && badgeId].filter(Boolean).join(' ') || undefined}
+          describedBy={badge ? badgeId : undefined}
           besideMenu={menu !== null}
           besideBadge={Boolean(badge)}
         />

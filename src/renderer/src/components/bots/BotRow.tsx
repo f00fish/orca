@@ -20,7 +20,6 @@ import { toast } from 'sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useBotUpNextUnseen } from '@/lib/bot-up-next-unseen'
 import type { Bot } from '../../../../shared/bot-types'
-import type { WorktreeStatus } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { botErrorMessage } from './bot-presentation'
 import {
@@ -77,20 +76,6 @@ type BotRowProps = {
 }
 
 const NO_LIVE_WORKSPACES: BotWorkspaceLiveCounts = { permission: 0, working: 0 }
-
-/** One mark: a folded workspace's ask outranks the bot's own work, which outranks the rest. The
- *  picture already shows the bot's own ask. */
-function botRowEndMark(
-  folded: BotWorkspaceLiveCounts,
-  status: WorktreeStatus | null,
-  badged = false
-) {
-  const live = botFoldLiveStatus(badged ? { ...folded, permission: 0 } : folded)
-  if (live === 'permission') {
-    return status === 'permission' ? null : live
-  }
-  return status === 'working' ? status : live
-}
 
 export function BotRow({
   bot,
@@ -177,9 +162,6 @@ export function BotRow({
           ) : null
         }
         windowMarkerKey={windowMarkerKey}
-        windowMarkerStatus={
-          isMarker && !offline ? botRowEndMark(windowMarkerCounts, status, needsYou > 0) : null
-        }
         workspaceId={workspaceId}
         hostId={bot.hostId}
         status={offline ? null : status}
@@ -219,13 +201,11 @@ export function BotRow({
           ) : null
         }
         lineEnd={showsUpNext ? <BotUpNextCount count={upNextNew} /> : null}
-        mark={
-          isMarker
+        foldedStatus={
+          offline
             ? null
-            : botRowEndMark(
-                fold?.folded ? fold.counts : NO_LIVE_WORKSPACES,
-                offline ? null : status,
-                needsYou > 0
+            : botFoldLiveStatus(
+                isMarker ? windowMarkerCounts : fold?.folded ? fold.counts : NO_LIVE_WORKSPACES
               )
         }
         fold={fold ? { open: !fold.folded, name: bot.name, onToggle: fold.onToggle } : null}
