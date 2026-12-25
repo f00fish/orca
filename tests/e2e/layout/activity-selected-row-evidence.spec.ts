@@ -488,38 +488,84 @@ test.describe('Activity keeps the selected row under Unreads', () => {
   })
 })
 
-/** Two finished example agents in background tabs, so neither is read by being on screen. */
+const activePaneKey = (page: Page): Promise<string | null> =>
+  page.evaluate(() => {
+    const tabId = window.__store!.getState().activeTabId
+    const manager = tabId ? window.__paneManagers?.get(tabId) : undefined
+    const pane = manager?.getActivePane()
+    return tabId && manager && pane ? `${tabId}:${manager.getLeafId(pane.id)}` : null
+  })
+
+/** Two finished example agents. Both finish only once a third, empty tab shows, so neither is read by being on screen. */
 async function seedAgents(page: Page): Promise<void> {
   await ensureTerminalVisible(page)
-  for (const name of ['Example agent A', 'Example agent B']) {
+  const paneKeys: string[] = []
+  for (let index = 0; index < 3; index += 1) {
     await expect
       .poll(
-        () =>
-          page.evaluate(() => {
-            const id = window.__store!.getState().activeTabId
-            const manager = id ? window.__paneManagers?.get(id) : undefined
-            return Boolean(manager?.getActivePane())
-          }),
+        async () => {
+          const key = await activePaneKey(page)
+          return key !== null && !paneKeys.includes(key)
+        },
         { timeout: 30_000 }
       )
       .toBe(true)
-    await page.evaluate((title) => {
-      const state = window.__store!.getState()
-      const worktreeId = state.activeWorktreeId!
-      const tabId = state.activeTabId!
-      const manager = window.__paneManagers!.get(tabId)!
-      const paneKey = `${tabId}:${manager.getLeafId(manager.getActivePane()!.id)!}`
-      const next = state.createTab(worktreeId)
-      state.setActiveTab(next.id)
-      state.setAgentStatus(
-        paneKey,
-        { state: 'done', prompt: title, agentType: 'codex' },
-        'Codex',
-        undefined,
-        { worktreeId }
-      )
-    }, name)
+    paneKeys.push((await activePaneKey(page))!)
+    if (index < 2) {
+      await page.evaluate(() => {
+        const state = window.__store!.getState()
+        state.setActiveTab(state.createTab(state.activeWorktreeId!).id)
+      })
+    }
   }
+  await page.waitForTimeout(1_000)
+  await page.evaluate(
+    (agents) => {
+      const state = window.__store!.getState()
+      for (const [paneKey, prompt] of agents) {
+        state.setAgentStatus(
+          paneKey,
+          { state: 'done', prompt, agentType: 'codex' },
+          'Codex',
+          undefined,
+          { worktreeId: state.activeWorktreeId! }
+        )
+      }
+    },
+    [
+      [paneKeys[0]!, 'Example agent A'],
+      [paneKeys[1]!, 'Example agent B']
+    ] as const
+  )
+}
+
+/** Clicks `target` as the top visible row while the kept row 10 is scrolled out above, and reports where it lands. */
+async function openAtTopOfLongList(page: Page, target: Locator, label: string): Promise<number> {
+  await scrollTo(page, row(page, 10))
+  await openAndClose(page, 10)
+  await scrollTo(page, target)
+  await target.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+  await expect.poll(() => clippedBy(target)).toBeLessThanOrEqual(1)
+  const read = (): Promise<{ scrollTop: number; top: number; height: number }> =>
+    target.evaluate((element) => {
+      const list = element.closest('[data-activity-inbox-scroll]')!
+      const box = element.getBoundingClientRect()
+      return {
+        scrollTop: Math.round(list.scrollTop),
+        top: Math.round(box.top - list.getBoundingClientRect().top),
+        height: Math.round(box.height)
+      }
+    })
+  const before = await read()
+  await button(target).click()
+  await expect(button(target)).toHaveAttribute('aria-current', 'true')
+  await page.waitForTimeout(1_000)
+  const after = await read()
+  const clipped = await clippedBy(target)
+  console.log(
+    `[evidence] ${label} at the top of a long list: ${JSON.stringify({ before, after, clipped })}`
+  )
+  return clipped
 }
 
 test.describe('Activity agent rows under Unreads', () => {
@@ -553,29 +599,17 @@ test.describe('Activity agent rows under Unreads', () => {
     // Questions 1 to 30 are dated ahead, so the finished agents sort into the middle of 60 rows.
     await openInbox(app, page, 60, Date.now() + 30.5 * 60_000)
     await seedAgents(page)
-    await scrollTo(page, row(page, 10))
-    await openAndClose(page, 10)
     const agent = rows(page).filter({ hasText: 'Example agent B' })
-    await scrollTo(page, agent)
-    await agent.evaluate((element) => element.scrollIntoView({ block: 'start' }))
-    await expect.poll(() => clippedBy(agent)).toBeLessThanOrEqual(1)
-    const read = (): Promise<{ scrollTop: number; top: number }> =>
-      agent.evaluate((element) => {
-        const list = element.closest('[data-activity-inbox-scroll]')!
-        return {
-          scrollTop: Math.round(list.scrollTop),
-          top: Math.round(element.getBoundingClientRect().top - list.getBoundingClientRect().top)
-        }
-      })
-    const before = await read()
-    await button(agent).click()
-    await expect(button(agent)).toHaveAttribute('aria-current', 'true')
-    await page.waitForTimeout(1_000)
-    const after = await read()
-    const clipped = await clippedBy(agent)
-    console.log(
-      `[evidence] agent row in a long list: ${JSON.stringify({ before, after, clipped })}`
-    )
+    const clipped = await openAtTopOfLongList(page, agent, 'agent row')
     expect(clipped, 'the clicked agent row must stay in view').toBeLessThanOrEqual(1)
+  })
+
+  test('questions in a long list: the clicked top row stays in view as the earlier row leaves', async ({
+    orcaPage: page,
+    electronApp: app
+  }) => {
+    await openInbox(app, page, 60)
+    const clipped = await openAtTopOfLongList(page, row(page, 40), 'question row')
+    expect(clipped, 'the clicked question row must stay in view').toBeLessThanOrEqual(1)
   })
 })
