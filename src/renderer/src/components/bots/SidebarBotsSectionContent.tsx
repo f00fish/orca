@@ -267,7 +267,7 @@ export function SidebarBotsSectionContent({
               data-bot-sidebar-list=""
               data-bot-window-chat-list={windowScoped ? '' : undefined}
               className={cn(
-                '@container/bot-list bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
+                'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
                 fillsWindow && 'flex-1',
                 (list.shown || hasRequests || unresolvedClaims.length > 0) && 'pb-1 px-1',
                 collapsed && 'hidden'

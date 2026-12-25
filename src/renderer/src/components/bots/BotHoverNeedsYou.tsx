@@ -8,11 +8,10 @@ import { useListedBotItemsNeedingOwner } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../shared/bot-types'
-import { botNeedsYouCount } from '../../../../shared/bots/bot-now'
 import { botActivityRowTitle } from './bot-activity-row-title'
 import { botConnectorTitleText } from './connectors/bot-connector-titles'
 import { pairedAskTitle } from './BotPairedAskNeedRow'
-import { useBotNow, type BotNeedView } from './use-bot-now'
+import { useBotNeedsYouCount, useBotNow, type BotNeedView } from './use-bot-now'
 import { visibleWithOverflow } from '../../../../shared/list-overflow'
 
 /** Asks listed by name; the rest are counted. */
@@ -83,7 +82,8 @@ export function BotHoverNeedsYou({
   const t = useTranslate()
   const now = useBotNow(bot)
   const items = useListedBotItemsNeedingOwner(bot) ?? 0
-  const total = botNeedsYouCount(now.needsYou, items)
+  // Published too: this reads more than the row holds, and both numbers are on screen.
+  const total = useBotNeedsYouCount(bot, now)
   if (total === 0) {
     return null
   }
