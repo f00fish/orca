@@ -147,15 +147,18 @@ export function useBotHomeWorkers(homes: readonly BotHomeWorkerInput[]): BotHome
       let asks = ownStatus === 'permission' ? asksOf(homeKey, flags?.waiting) : 0
       // Two hosts can list the same worker ID.
       let counted: Set<string> | undefined
-      const workerStates = workers.map(({ id }) => {
+      const workerStates: WorktreeStatus[] = []
+      for (const { id } of workers) {
         const status = workerStatuses.get(id) ?? 'inactive'
+        workerStates.push(status)
         if (status === 'permission' && !counted?.has(id)) {
-          counted ??= new Set()
+          if (!counted) {
+            counted = new Set()
+          }
           counted.add(id)
           asks += asksOf(id)
         }
-        return status
-      })
+      }
       return { own: ownStatus, workers, workerStatuses: workerStates, asks }
     })
   }, [homes, statusWorkersByHome, own, feedFlags, workerStatuses, waitingPanes, others])
