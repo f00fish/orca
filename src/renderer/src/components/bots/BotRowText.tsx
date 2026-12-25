@@ -44,9 +44,9 @@ export function BotRowMarkGlyph({ mark }: { mark: BotRowMark }): React.JSX.Eleme
   )
 }
 
-/** A row's text: the name with the time in its place, then a second line. The row's
- *  controls lie over the ends of both, always in the middle; a badge takes the time's place, and they
- *  lie beside it on the name's line. */
+/** A row's text: the name with the time or a badge at its end, then a second line. The row's controls
+ *  lie over the end of the second line, so neither they nor what ends the first ever move. A row of
+ *  one line has them over its time, or before its badge. */
 export function BotRowText({
   children,
   value = null,
@@ -79,8 +79,9 @@ export function BotRowText({
       ? 'row-end-active:mask-[linear-gradient(to_left,transparent_48px,#000_60px)]'
       : fold && 'row-end-active:mask-[linear-gradient(to_left,transparent_20px,#000_32px)]'
   )
+  const twoLines = Boolean(secondLine || secondLineEnd)
   const nameLine = (
-    <div className={cn('flex min-w-0 items-center gap-1.5', controls && covered)}>
+    <div className={cn('flex min-w-0 items-center gap-1.5', !twoLines && covered)}>
       <span className="flex min-w-0 flex-1 items-center gap-1.5">{children}</span>
       {value ? (
         <span
@@ -88,7 +89,7 @@ export function BotRowText({
             CARD_TIME_SLOT_CLASS_NAME,
             // A long summary leaves the name room.
             'max-w-[60%] text-muted-foreground',
-            underControls
+            !twoLines && underControls
           )}
         >
           {typeof value === 'string' ? (
@@ -101,16 +102,8 @@ export function BotRowText({
       ) : null}
     </div>
   )
-  const below = secondLineEnd ? (
-    <div className="flex items-center gap-1.5">
-      <div className="min-w-0 flex-1">{secondLine}</div>
-      <span className={cn('flex shrink-0', !badge && underControls)}>{secondLineEnd}</span>
-    </div>
-  ) : (
-    secondLine
-  )
   const overlay = controls ? (
-    <span className="absolute inset-y-0 right-0 z-10 flex items-center gap-1.5 can-hover:opacity-0 row-end-active:opacity-100">
+    <span className="absolute inset-y-0 right-0 flex items-center gap-1.5 can-hover:opacity-0 row-end-active:opacity-100">
       {/* Touch opens the same menu with a long press on the row; a keyboard still reaches this one. */}
       {menu ? (
         <span className="flex not-can-hover:not-has-focus-visible:sr-only">{menu}</span>
@@ -120,29 +113,38 @@ export function BotRowText({
           fold={fold}
           describedBy={badge ? badgeId : undefined}
           besideMenu={menu !== null}
-          besideBadge={Boolean(badge)}
+          besideBadge={Boolean(badge) && !twoLines}
         />
       ) : null}
     </span>
   ) : null
-  // Keep the rename field and menu mounted when a live count appears or clears.
   return (
-    <div className="relative flex min-w-0 flex-1 flex-col justify-center">
+    <div className="flex min-w-0 flex-1 flex-col justify-center">
       <div className="flex min-w-0 items-center gap-2">
-        <div className={cn('min-w-0 flex-1', badge && 'relative')}>
+        <div className="relative min-w-0 flex-1">
           {nameLine}
-          {overlay}
+          {twoLines ? null : overlay}
         </div>
         {badge ? (
           <span
             id={badgeId}
-            className="flex shrink-0 items-center in-data-[worktree-sidebar-drag-preview]:hidden"
+            className="flex max-w-3/5 shrink-0 items-center in-data-[worktree-sidebar-drag-preview]:hidden"
           >
             {badge}
           </span>
         ) : null}
       </div>
-      {below && <div className={cn(controls && !badge && covered)}>{below}</div>}
+      {twoLines ? (
+        <div className="relative">
+          <div className={cn('flex items-center gap-1.5', covered)}>
+            <div className="min-w-0 flex-1">{secondLine}</div>
+            {secondLineEnd ? (
+              <span className={cn('flex shrink-0', underControls)}>{secondLineEnd}</span>
+            ) : null}
+          </div>
+          {overlay}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -162,11 +164,11 @@ export function BotRowChevron({
   const icon = (
     <ChevronDown
       aria-hidden
-      // The shift puts the arrow's ink on the edge, pointing either way.
+      // The shift puts the open arrow's ink on the edge. The same when folded, so it turns in place.
       className={cn(
         'size-3.5 transition-transform',
         !fold.open && '-rotate-90',
-        !besideBadge && (fold.open ? 'translate-x-[2.75px]' : 'translate-x-[4.5px]')
+        !besideBadge && 'translate-x-[2.75px]'
       )}
     />
   )
