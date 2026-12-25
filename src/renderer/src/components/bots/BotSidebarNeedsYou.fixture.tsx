@@ -230,7 +230,10 @@ function scene({
 const LONG = 'Engineering infrastructure'
 export const mixed = scene()
 export const allFolded = scene({ folded: ['eng', 'product', 'marketing', 'ops'], unread: ['copy'] })
-export const busy = scene({ asks: { build: 120, research: 1, designer: 1 }, roomAsks: true })
+export const busy = scene({
+  asks: { assistant: 138, build: 120, research: 1, designer: 1 },
+  roomAsks: true
+})
 export const narrow = scene({ width: 220, name: LONG, asks: { build: 119, research: 1 } })
 export const narrowMenu = scene({ width: 220, name: LONG, asks: { build: 119 }, menuOf: 'eng' })
 export const menu = scene({ menuOf: 'eng' })

@@ -6,6 +6,7 @@ import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace
 import { WINDOW_MARKER_ROW_SURFACE_CLASS_NAME } from '@/components/window-ownership/WindowMarkerBadge'
 import { WorktreeCardNotificationsMutedBadge } from '@/components/sidebar/workspace-card/identity/WorktreeCardNotificationsMutedBadge'
 import { WorktreeTitleInlineRename } from '@/components/sidebar/workspace-card/identity/WorktreeTitleInlineRename'
+import { botStatusNeedsAttention } from '../../../../shared/bots/bot-collapsed-preview'
 import type { WorktreeStatus } from '../../../../shared/worktree/row-display/worktree-status-rollup'
 import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -170,8 +171,13 @@ export function BotSidebarRow({
   const isMultiSelected = selection?.isMultiSelected === true
   const isWindowMarker = Boolean(windowMarkerKey)
   const ownMark = status === 'working' && !isWindowMarker ? 'working' : null
-  // Working shows once, in the time's place, where every working row shows it.
-  const badgeStatus = status === 'working' ? null : status
+  const endMark = mark === undefined ? ownMark : mark
+  // Beside what waits on the owner a spinner reads as part of it, so it moves to the picture's corner.
+  const spinsOnPicture = Boolean(needsYou) && endMark === 'working'
+  const quietStatus = status === null || !botStatusNeedsAttention(status)
+  // Otherwise working shows once, in the time's place, where every working row shows it.
+  const badgeStatus: WorktreeStatus | null =
+    spinsOnPicture && quietStatus ? 'working' : status === 'working' ? null : status
   const badge = {
     status: badgeStatus,
     sleeping: useBotAvatarBadgeSleeping(workspaceId, badgeStatus, hostId, windowMarkerKey),
@@ -285,7 +291,7 @@ export function BotSidebarRow({
                           age
                         ),
                         badge: needsYou,
-                        mark: mark === undefined ? ownMark : mark,
+                        mark: spinsOnPicture ? null : endMark,
                         fold
                       })}
                 >
