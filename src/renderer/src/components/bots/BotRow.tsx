@@ -110,7 +110,18 @@ export function BotRow({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const details = useBotRowDetails(bot, home, { skipHostReads: isMarker })
-  const { workspaceId, status, hostLabel, down, offline, description, line, limit, now } = details
+  const {
+    workspaceId,
+    status,
+    hostLabel,
+    down,
+    offline,
+    description,
+    line,
+    quietLine,
+    limit,
+    now
+  } = details
   const isUnread = home.isUnread && !offline
   const upNextNew = useBotUpNextUnseen(isMarker ? null : bot)
   const members = useMemo(
@@ -193,15 +204,14 @@ export function BotRow({
             throw new Error(botErrorMessage(error))
           }
         }}
-        age={age}
+        age={needsYou ? null : age}
         needsYou={needsYou ? <BotNeedsYouBadge count={needsYou} /> : null}
         line={
           isMarker ? null : line || description || fold || upNextNew > 0 || hostPill || offline ? (
             <BotRowLineView
-              line={line}
+              line={line?.kind === 'needYouElsewhere' && line.count <= needsYou ? quietLine : line}
               fallback={description}
               unread={isUnread}
-              badgeCount={needsYou}
               now={now}
               down={down}
               leading={hostPill}

@@ -141,7 +141,7 @@ export function BotGroupRow({
           throw new Error(botErrorMessage(error))
         }
       }}
-      age={windowMarkerKey ? null : botRowLineAge(line, now, intlLocale)}
+      age={windowMarkerKey || asks ? null : botRowLineAge(line, now, intlLocale)}
       needsYou={asks ? <BotNeedsYouBadge count={asks} /> : null}
       line={
         windowMarkerKey ? null : <BotRowLineView line={line} unread={home.isUnread} now={now} />

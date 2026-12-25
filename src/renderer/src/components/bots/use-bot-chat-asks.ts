@@ -19,6 +19,7 @@ export function useBotChatAsks(
   others: BotOthersWorkScope
 ): {
   waiting: number
+  running: number
   /** Beside the badge: the time, or what runs. */
   beside: string | null
   /** The whole row, saying what waits once. */
@@ -49,5 +50,5 @@ export function useBotChatAsks(
   const label = [name, waiting ? needsYouLabel(t, waiting) : null, beside]
     .filter(Boolean)
     .join(' · ')
-  return { waiting, beside, label }
+  return { waiting, running: counts?.running ?? 0, beside, label }
 }

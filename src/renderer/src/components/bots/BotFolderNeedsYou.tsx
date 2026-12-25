@@ -3,32 +3,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { needsYouLabel } from './needs-you-label'
 import { BotNeedsYouBadge } from './BotNeedsYouBadge'
-import { useFolderAttention, type BotAskCounts, type FolderReview } from './bot-folder-attention'
-import type { BotSidebarSelectionEntry as Entry } from './use-bot-sidebar-selection'
 
-/** How many decisions wait on the owner; pressing it opens the next one. A narrow header keeps only the number. */
+/** How many decisions wait on the owner; pressing it opens the next one. */
 export function BotFolderNeedsYou({
   name,
-  members,
-  permissions,
-  onReview,
-  pinned = false
+  count,
+  onPress
 }: {
   /** The folder, or Pinned, for the button's spoken name. */
   name: string
-  /** Those whose decisions no separate pinned row shows. */
-  members: Entry[]
-  permissions: BotAskCounts
-  onReview: (review: FolderReview, pinned?: boolean) => void
-  pinned?: boolean
+  count: number
+  onPress: () => void
 }) {
   const t = useTranslate()
   const labelRef = useRef<HTMLSpanElement>(null)
   const [tipOpen, setTipOpen] = useState(false)
-  const { count, waiting } = useFolderAttention(members, permissions, pinned)
-  if (!count) {
-    return null
-  }
   const label = needsYouLabel(t, count)
   return (
     // Only names the control where its label is hidden.
@@ -41,11 +30,11 @@ export function BotFolderNeedsYou({
         <button
           type="button"
           aria-label={`${name} · ${label}`}
-          className="-mx-1.5 flex h-6 min-w-0 shrink-0 cursor-pointer items-center rounded-md px-1.5 hover:bg-agent-question/12 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="-mx-1.5 -my-0.5 flex h-6 min-w-0 shrink-0 cursor-pointer items-center rounded-md px-1.5 hover:bg-agent-question/12 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation()
-            onReview(waiting(), pinned)
+            onPress()
           }}
         >
           <BotNeedsYouBadge count={count} labelRef={labelRef} />

@@ -25,7 +25,7 @@ import {
   ContextMenuSeparator
 } from '@/components/ui/context-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import type { BotAskCounts, FolderReview } from './bot-folder-attention'
+import { useFolderAttention, type BotAskCounts, type FolderReview } from './bot-folder-attention'
 import { saveFolders, toggleBotFolder } from './bot-folder-storage'
 import { reorderFolder, type FolderRow } from './bot-sidebar-folders'
 import { cn } from '@/lib/class-names'
@@ -120,6 +120,28 @@ function FolderSize({ members }: { members: Entry[] }) {
   )
 }
 
+function PinnedNeedsYou({
+  members,
+  permissions,
+  onReview
+}: {
+  members: Entry[]
+  permissions: BotAskCounts
+  onReview: (review: FolderReview, pinned?: boolean) => void
+}) {
+  const t = useTranslate()
+  const { count, waiting } = useFolderAttention(members, permissions, true)
+  return count ? (
+    <BotFolderNeedsYou
+      name={t('auto.components.sidebar.worktree.list.groups.4aeefc5996', 'Pinned')}
+      count={count}
+      onPress={() => onReview(waiting(), true)}
+    />
+  ) : null
+}
+
+const NOBODY: Entry[] = []
+
 /** Heads the pinned rows. Folded, it says how many pins it holds and what waits on the owner. */
 export function BotPinnedHeader({
   list,
@@ -147,15 +169,7 @@ export function BotPinnedHeader({
         {folded && <span className="tabular-nums">{listed.length}</span>}
         <SectionHeaderCollapseAffordance collapsed={folded} highlightOnRowHover onToggle={toggle} />
       </button>
-      {folded && (
-        <BotFolderNeedsYou
-          name={t('auto.components.sidebar.worktree.list.groups.4aeefc5996', 'Pinned')}
-          members={reached}
-          permissions={permissions}
-          onReview={onReview}
-          pinned
-        />
-      )}
+      {folded && <PinnedNeedsYou members={reached} permissions={permissions} onReview={onReview} />}
     </div>
   )
 }
@@ -183,6 +197,8 @@ export function BotFolderRow({
   const own = menu?.pins?.own
   const separate = own ? members.filter(({ id }) => own.has(id)) : []
   const asking = separate.length ? members.filter(({ id }) => !own?.has(id)) : members
+  // Open, the rows below say it themselves.
+  const attention = useFolderAttention(folder.folded ? asking : NOBODY, permissions)
   const elsewhere = poppedOutBotEntryKeys(members, useWindowOwnershipIndex())
   const unread = folder.folded && members.some((e) => e.home.isUnread)
   return (
@@ -240,14 +256,12 @@ export function BotFolderRow({
                   </div>
                 </>
               }
-              // Open, the rows below say it themselves.
               badge={
-                folder.folded ? (
+                attention.count ? (
                   <BotFolderNeedsYou
                     name={folder.name}
-                    members={asking}
-                    permissions={permissions}
-                    onReview={onReview}
+                    count={attention.count}
+                    onPress={() => onReview(attention.waiting())}
                   />
                 ) : null
               }

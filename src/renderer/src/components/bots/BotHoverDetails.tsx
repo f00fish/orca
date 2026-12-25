@@ -44,11 +44,11 @@ export function useBotRowDetails(
   const description = useBotSoulDescription(
     skipHostReads ? null : { bot, folderPath: home.folderPath }
   )
-  const { line, limit, now, status } = useBotRowLine(bot, home, undefined, {
+  const { line, quietLine, limit, now, status } = useBotRowLine(bot, home, undefined, {
     skipHostReads,
     skipIdleTicks: true
   })
-  return { workspaceId, status, hostLabel, down, offline, description, line, limit, now }
+  return { workspaceId, status, hostLabel, down, offline, description, line, quietLine, limit, now }
 }
 
 export function BotHoverDetails({

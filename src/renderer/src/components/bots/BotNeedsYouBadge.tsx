@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { needsYouLabel } from './needs-you-label'
+import { needsYouCountText, needsYouLabel } from './needs-you-label'
 
 /** Longer labels than this leave a bot's name no room until the list is wider. */
 const SHORT_LABEL_LENGTH = 14
@@ -38,7 +38,7 @@ export function BotNeedsYouBadge({
         )}
       >
         <span className="size-1.25 rounded-full bg-current" />
-        {count}
+        {needsYouCountText(count)}
       </span>
     </span>
   )
