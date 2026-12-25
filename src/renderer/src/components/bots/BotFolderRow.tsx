@@ -240,13 +240,16 @@ export function BotFolderRow({
                   </div>
                 </>
               }
+              // Open, the rows below say it themselves.
               badge={
-                <BotFolderNeedsYou
-                  name={folder.name}
-                  members={asking}
-                  permissions={permissions}
-                  onReview={onReview}
-                />
+                folder.folded ? (
+                  <BotFolderNeedsYou
+                    name={folder.name}
+                    members={asking}
+                    permissions={permissions}
+                    onReview={onReview}
+                  />
+                ) : null
               }
               menu={
                 // Menu clicks bubble here through the portal; they must not fold the folder.

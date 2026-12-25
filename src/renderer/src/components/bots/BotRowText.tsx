@@ -139,10 +139,9 @@ export function BotRowText({
         ) : null}
       </div>
       {badge ? (
-        // Past the text's edge, so the filled badge sits as near its side as the picture does.
         <span
           id={badgeId}
-          className="-mr-1 ml-1.5 flex max-w-3/5 shrink-0 items-center self-center empty:hidden in-data-[worktree-sidebar-drag-preview]:hidden"
+          className="ml-2 flex max-w-3/5 shrink-0 items-center self-center empty:hidden in-data-[worktree-sidebar-drag-preview]:hidden"
         >
           {badge}
         </span>

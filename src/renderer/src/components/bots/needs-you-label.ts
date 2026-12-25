@@ -1,8 +1,7 @@
 import type { Translate } from '@/i18n/use-translate'
 
-/** What a needs-you badge says, seen or spoken. */
+/** What a needs-you mark says, seen or spoken: one fixed phrase, then how many past the first. */
 export function needsYouLabel(t: Translate, count: number): string {
-  return count > 1
-    ? t('sidebar.cardSlot.needYouCount', '{{count}} need you', { count })
-    : t('sidebar.cardSlot.needsYou', 'Needs you')
+  const label = t('sidebar.cardSlot.needsYou', 'Needs you')
+  return count > 1 ? `${label} ${count}` : label
 }
